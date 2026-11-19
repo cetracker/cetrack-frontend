@@ -4,14 +4,14 @@
  */
 
 import i18n from '@/i18n'
-import type { ParseKeys } from 'i18next'
 import { isApiError } from '@/api/client'
 
 /** Map known Error.code values to a translated message; fall back to the server message. */
 export function friendlyErrorMessage(err: unknown): string {
   if (isApiError(err) && err.code) {
-    const key = `errors.${err.code}` as ParseKeys
-    if (i18n.exists(key)) return i18n.t(key) as string
+    const key = `errors.${err.code}`
+    // v27 brands typed keys; a dynamic key goes through the defaultValue overload.
+    if (i18n.exists(key)) return i18n.t(key, { defaultValue: key })
   }
   return getErrorMessage(err)
 }

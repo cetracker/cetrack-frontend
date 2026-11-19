@@ -27,11 +27,11 @@
     "@tanstack/react-virtual": "3.14.26",
     "axios": "1.21.1",
     "date-fns": "4.4.0",
-    "i18next": "26.3.4",
+    "i18next": "27.1.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "7.92.0",
-    "react-i18next": "17.0.8",
+    "react-i18next": "18.0.2",
     "react-router": "8.5.1",
     "zod": "4.6.7"
   },
