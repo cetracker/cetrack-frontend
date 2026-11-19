@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import type { ColumnDef, GroupingState } from '@tanstack/react-table'
+import type { GroupingState } from '@tanstack/react-table'
+import type { DataTableColumnDef } from '@/components/common/dataTableFeatures'
 import { useState } from 'react'
 import { DataTable } from './DataTable'
 
@@ -64,7 +65,7 @@ const ROWS: Row[] = Array.from({ length: 500 }, (_, i) => ({
   distance: i * 100,
 }))
 
-const COLUMNS: ColumnDef<Row, unknown>[] = [
+const COLUMNS: DataTableColumnDef<Row>[] = [
   { accessorKey: 'title', header: 'Title', enableGrouping: false, size: 240 },
   { accessorKey: 'startYear', header: 'Year', enableGrouping: true, size: 80 },
   { accessorKey: 'distance', header: 'Distance', enableGrouping: false, size: 120 },

@@ -3,7 +3,8 @@ import { Box, Button, Chip, Stack } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ColumnDef, SortingState } from '@tanstack/react-table'
+import type { SortingState } from '@tanstack/react-table'
+import type { DataTableColumnDef } from '@/components/common/dataTableFeatures'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { assembliesQuery, assembliesQueryKey, deleteAssembly } from '@/api/assemblies'
@@ -32,7 +33,7 @@ const buildColumns = (
   positionNameById: Map<string, string>,
   onEdit: (assembly: Assembly) => void,
   onDelete: (assembly: Assembly) => void,
-): ColumnDef<Assembly>[] => [
+): DataTableColumnDef<Assembly>[] => [
   { accessorKey: 'name', header: t('common.name') },
   {
     id: 'position',

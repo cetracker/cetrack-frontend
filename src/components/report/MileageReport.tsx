@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { Box, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { useQuery } from '@tanstack/react-query'
-import type { ColumnDef, SortingState } from '@tanstack/react-table'
+import type { SortingState } from '@tanstack/react-table'
+import type { DataTableColumnDef } from '@/components/common/dataTableFeatures'
 import { useTranslation } from 'react-i18next'
 import { mileageQuery } from '@/api/reports'
 import type { MileageItem, MileageScope } from '@/types/api'
@@ -46,7 +47,7 @@ export const MileageReport = () => {
 
   const tableScope: MileageScope = scope === 'tours' ? 'components' : scope
 
-  const columns = useMemo<ColumnDef<MileageItem>[]>(
+  const columns = useMemo<DataTableColumnDef<MileageItem>[]>(
     () => [
       {
         id: 'identity',

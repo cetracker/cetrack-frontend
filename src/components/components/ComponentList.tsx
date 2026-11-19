@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { Box, Button, Chip, MenuItem, Stack, TextField } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ColumnDef, SortingState } from '@tanstack/react-table'
+import type { SortingState } from '@tanstack/react-table'
+import type { DataTableColumnDef } from '@/components/common/dataTableFeatures'
 import { componentsQuery, componentsQueryKey, deleteComponent } from '@/api/components'
 import { componentTypesQuery } from '@/api/catalog'
 import { mountingsQuery } from '@/api/mountings'
@@ -47,7 +48,7 @@ const buildColumns = (
   onEdit: (component: Component) => void,
   onDelete: (component: Component) => void,
   onOpenDetail: (component: Component) => void,
-): ColumnDef<Component>[] => [
+): DataTableColumnDef<Component>[] => [
   {
     id: 'identity',
     header: t('components.list.columns.component'),

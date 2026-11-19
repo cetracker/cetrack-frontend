@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { Box, Button, Stack } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ColumnDef, SortingState } from '@tanstack/react-table'
+import type { SortingState } from '@tanstack/react-table'
+import type { DataTableColumnDef } from '@/components/common/dataTableFeatures'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { deletePosition, positionsQuery, positionsQueryKey } from '@/api/catalog'
@@ -29,7 +30,7 @@ const buildColumns = (
   t: TFunction,
   onEdit: (position: Position) => void,
   onDelete: (position: Position) => void,
-): ColumnDef<Position>[] => [
+): DataTableColumnDef<Position>[] => [
   { accessorKey: 'name', header: t('common.name') },
   {
     accessorKey: 'createdAt',

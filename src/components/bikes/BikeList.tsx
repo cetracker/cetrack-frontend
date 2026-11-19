@@ -4,7 +4,8 @@ import AddIcon from '@mui/icons-material/Add'
 import EventBusyIcon from '@mui/icons-material/EventBusy'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ColumnDef, SortingState } from '@tanstack/react-table'
+import type { SortingState } from '@tanstack/react-table'
+import type { DataTableColumnDef } from '@/components/common/dataTableFeatures'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { bikesQuery, bikesQueryKey, deleteBike } from '@/api/bikes'
@@ -55,7 +56,7 @@ const buildColumns = (
   onEdit: (bike: Bike) => void,
   onDelete: (bike: Bike) => void,
   onRetire: (bike: Bike) => void,
-): ColumnDef<Bike>[] => [
+): DataTableColumnDef<Bike>[] => [
   { accessorKey: 'name', header: t('common.name') },
   { accessorKey: 'manufacturer', header: t('common.manufacturer') },
   { accessorKey: 'model', header: t('common.model') },

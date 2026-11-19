@@ -9,7 +9,10 @@ import {
   formatNumber,
 } from '@/utils/formatters'
 import { Box } from '@mui/material'
-import type { ColumnDef, HeaderContext } from '@tanstack/react-table'
+import type {
+  DataTableColumnDef,
+  DataTableHeaderContext,
+} from '@/components/common/dataTableFeatures'
 import type { TFunction } from 'i18next'
 import { TourActionsCell } from './TourActionsCell'
 
@@ -18,7 +21,7 @@ import { TourActionsCell } from './TourActionsCell'
  * showing rather than the raw fetch. Pre-grouping leaf rows, so grouping cannot
  * double-count.
  */
-const totalOf = (ctx: HeaderContext<Tour, unknown>, key: keyof Tour): number =>
+const totalOf = (ctx: DataTableHeaderContext<Tour>, key: keyof Tour): number =>
   ctx.table
     .getFilteredRowModel()
     .rows.reduce((acc, r) => acc + ((r.original[key] as number | undefined) ?? 0), 0)
@@ -33,7 +36,7 @@ interface TourColumnExtras {
 export const buildColumns = (
   t: TFunction,
   { onOpenMenu }: TourColumnExtras,
-): ColumnDef<Tour>[] => [
+): DataTableColumnDef<Tour>[] => [
   {
     accessorKey: 'title',
     header: t('tours.list.columns.title'),
@@ -56,6 +59,7 @@ export const buildColumns = (
     accessorKey: 'startYear',
     header: t('tours.list.columns.year'),
     enableGrouping: true,
+    aggregationFn: undefined,
     size: 80,
     meta: { align: 'left' },
   },
@@ -63,6 +67,7 @@ export const buildColumns = (
     accessorKey: 'startMonth',
     header: t('tours.list.columns.month'),
     enableGrouping: true,
+    aggregationFn: undefined,
     size: 90,
     cell: (c) => formatMonthShort(c.getValue<number>()),
     meta: { align: 'left' },

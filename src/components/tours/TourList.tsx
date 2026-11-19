@@ -18,7 +18,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   GroupingState,
   SortingState,
-  VisibilityState,
+  ColumnVisibilityState,
 } from '@tanstack/react-table'
 import { useCallback, useMemo, useState } from 'react'
 import { buildColumns } from './tourColumns'
@@ -35,7 +35,7 @@ export const TourList = () => {
     { id: 'startedAt', desc: true },
   ])
   const [grouping, setGrouping] = useState<GroupingState>([])
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
+  const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
     startYear: false,
     startMonth: false,
   })

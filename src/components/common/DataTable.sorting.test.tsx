@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import type { ColumnDef, GroupingState, SortingState } from '@tanstack/react-table'
+import type { GroupingState, SortingState } from '@tanstack/react-table'
+import type { DataTableColumnDef } from '@/components/common/dataTableFeatures'
 import { useState } from 'react'
 import { DataTable } from './DataTable'
 
@@ -22,7 +23,7 @@ const ROWS: Row[] = [
   { title: 'e', startYear: 2025, startMonth: 1, startedAt: '2025-01-25T10:00:00Z' },
 ]
 
-const COLUMNS: ColumnDef<Row, unknown>[] = [
+const COLUMNS: DataTableColumnDef<Row>[] = [
   { accessorKey: 'title', header: 'Title', enableGrouping: false },
   { accessorKey: 'startYear', header: 'Year', enableGrouping: true },
   { accessorKey: 'startMonth', header: 'Month', enableGrouping: true },

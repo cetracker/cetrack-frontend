@@ -1,5 +1,5 @@
 import { Chip, Stack, Typography } from '@mui/material'
-import type { ColumnDef } from '@tanstack/react-table'
+import type { DataTableColumnDef } from '@/components/common/dataTableFeatures'
 import type { TFunction } from 'i18next'
 import type { Bike, MaintenanceTask } from '@/types/api'
 import { RowActions } from '@/components/common/RowActions'
@@ -28,7 +28,7 @@ export const buildMaintenanceColumns = ({
   bikeById,
   onEdit,
   onDelete,
-}: BuildMaintenanceColumnsOptions): ColumnDef<MaintenanceTask>[] => [
+}: BuildMaintenanceColumnsOptions): DataTableColumnDef<MaintenanceTask>[] => [
   { accessorKey: 'name', header: t('common.name') },
   ...(includeBike
     ? ([
@@ -37,7 +37,7 @@ export const buildMaintenanceColumns = ({
           header: t('common.bike'),
           accessorFn: (task: MaintenanceTask) => bikeIdentity(bikeById.get(task.bikeId)),
         },
-      ] as ColumnDef<MaintenanceTask>[])
+      ])
     : []),
   {
     id: 'interval',

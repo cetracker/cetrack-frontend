@@ -33,35 +33,26 @@ import WorkspacesIcon from '@mui/icons-material/Workspaces'
 import { useTranslation } from 'react-i18next'
 import {
   flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getGroupedRowModel,
-  getExpandedRowModel,
-  getSortedRowModel,
-  useReactTable,
-  type ColumnDef,
+  useTable,
   type ColumnFiltersState,
+  type ColumnVisibilityState,
   type GroupingState,
   type OnChangeFn,
   type Row,
   type RowData,
   type SortingState,
-  type VisibilityState,
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-
-declare module '@tanstack/react-table' {
-  // Generic parameter names must stay aligned with upstream declaration.
-  interface ColumnMeta<TData extends RowData, TValue> {
-    align?: 'left' | 'right'
-    hideOnMobile?: boolean
-  }
-}
+import {
+  dataTableFeatures,
+  type DataTableColumnDef,
+  type DataTableFeatures,
+} from './dataTableFeatures'
 
 const SKELETON_ROW_KEYS = ['sk-1', 'sk-2', 'sk-3', 'sk-4', 'sk-5'] as const
 
-export interface DataTableProps<TData> {
-  columns: ColumnDef<TData, unknown>[]
+export interface DataTableProps<TData extends RowData> {
+  columns: DataTableColumnDef<TData>[]
   data: TData[]
   isLoading?: boolean
   error?: { message: string } | null
@@ -78,8 +69,8 @@ export interface DataTableProps<TData> {
   onSortingChange?: OnChangeFn<SortingState>
   grouping?: GroupingState
   onGroupingChange?: OnChangeFn<GroupingState>
-  columnVisibility?: VisibilityState
-  onColumnVisibilityChange?: OnChangeFn<VisibilityState>
+  columnVisibility?: ColumnVisibilityState
+  onColumnVisibilityChange?: OnChangeFn<ColumnVisibilityState>
 
   enableGrouping?: boolean
   enableColumnFilters?: boolean
@@ -94,7 +85,7 @@ export interface DataTableProps<TData> {
   virtualized?: boolean
 }
 
-export function DataTable<TData>(props: Readonly<DataTableProps<TData>>) {
+export function DataTable<TData extends RowData>(props: Readonly<DataTableProps<TData>>) {
   const { t } = useTranslation()
   const {
     columns,
@@ -149,17 +140,17 @@ export function DataTable<TData>(props: Readonly<DataTableProps<TData>>) {
   const [groupSortDesc, setGroupSortDesc] = useState<Record<string, boolean>>({})
   const [internalGrouping, setInternalGrouping] = useState<GroupingState>([])
   const [internalColumnVisibility, setInternalColumnVisibility] =
-    useState<VisibilityState>({})
+    useState<ColumnVisibilityState>({})
 
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
 
-  const mobileHiddenOverrides = useMemo<VisibilityState>(() => {
+  const mobileHiddenOverrides = useMemo<ColumnVisibilityState>(() => {
     if (!isMobile) return {}
-    const overrides: VisibilityState = {}
+    const overrides: ColumnVisibilityState = {}
     for (const col of columns) {
       if (col.meta?.hideOnMobile) {
-        const key = (col as ColumnDef<TData, unknown> & { accessorKey?: string }).accessorKey ?? col.id
+        const key = (col as DataTableColumnDef<TData> & { accessorKey?: string }).accessorKey ?? col.id
         if (key) overrides[key] = false
       }
     }
@@ -168,7 +159,7 @@ export function DataTable<TData>(props: Readonly<DataTableProps<TData>>) {
 
   const activeGrouping = grouping ?? internalGrouping
 
-  const effectiveColumnVisibility = useMemo<VisibilityState>(() => {
+  const effectiveColumnVisibility = useMemo<ColumnVisibilityState>(() => {
     // Grouped columns must always be visible regardless of other overrides
     const groupingForced = Object.fromEntries(activeGrouping.map((id) => [id, true]))
     return {
@@ -204,14 +195,17 @@ export function DataTable<TData>(props: Readonly<DataTableProps<TData>>) {
   const toggleGroupSort = (columnId: string) =>
     setGroupSortDesc((d) => ({ ...d, [columnId]: !(d[columnId] ?? false) }))
 
-  const table = useReactTable({
+  const table = useTable({
+    features: dataTableFeatures,
     data,
     columns,
     state: {
       globalFilter: globalFilter ?? internalGlobalFilter,
       columnFilters: columnFilters ?? internalColumnFilters,
       sorting: effectiveSorting,
-      grouping: grouping ?? internalGrouping,
+      // Row models are static in v9, so grouping state would apply even with
+      // grouping disabled; only pass it through when enabled.
+      grouping: enableGrouping ? (grouping ?? internalGrouping) : [],
       columnVisibility: effectiveColumnVisibility,
     },
     onGlobalFilterChange: onGlobalFilterChange ?? setInternalGlobalFilter,
@@ -221,11 +215,6 @@ export function DataTable<TData>(props: Readonly<DataTableProps<TData>>) {
     onColumnVisibilityChange:
       onColumnVisibilityChange ?? setInternalColumnVisibility,
     enableGrouping,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getGroupedRowModel: enableGrouping ? getGroupedRowModel() : undefined,
-    getExpandedRowModel: enableGrouping ? getExpandedRowModel() : undefined,
     autoResetExpanded: false,
   })
 
@@ -241,7 +230,7 @@ export function DataTable<TData>(props: Readonly<DataTableProps<TData>>) {
   )
 
   const renderRow = (
-    row: Row<TData>,
+    row: Row<DataTableFeatures, TData>,
     index: number,
     measureRef?: Ref<HTMLTableRowElement>,
   ) => {
@@ -297,7 +286,11 @@ export function DataTable<TData>(props: Readonly<DataTableProps<TData>>) {
               </TableCell>
             )
           }
-          if (cell.getIsPlaceholder()) {
+          // v9 counts a group-row cell as aggregated only when its column has an
+          // aggregation fn. A group row's `original` is its first leaf, so any
+          // other cell must stay empty or it would render that tour's data
+          // (including its action menu).
+          if (cell.getIsPlaceholder() || isGroup) {
             return <TableCell key={cell.id} align={align} />
           }
           return (
@@ -615,12 +608,12 @@ export function DataTable<TData>(props: Readonly<DataTableProps<TData>>) {
   )
 }
 
-interface VirtualRowsProps<TData> {
-  rows: Row<TData>[]
+interface VirtualRowsProps<TData extends RowData> {
+  rows: Row<DataTableFeatures, TData>[]
   scrollEl: HTMLDivElement | null
   colSpan: number
   renderRow: (
-    row: Row<TData>,
+    row: Row<DataTableFeatures, TData>,
     index: number,
     measureRef?: Ref<HTMLTableRowElement>,
   ) => ReactNode
@@ -631,7 +624,7 @@ interface VirtualRowsProps<TData> {
  * the scrollbar still spans the whole set. A child component, so the hook is
  * never called conditionally.
  */
-function VirtualRows<TData>({
+function VirtualRows<TData extends RowData>({
   rows,
   scrollEl,
   colSpan,
