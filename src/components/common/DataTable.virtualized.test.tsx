@@ -25,6 +25,15 @@ beforeEach(() => {
     configurable: true,
     get: () => 800,
   })
+  // virtual-core ≥3.19 reads the initial viewport rect from clientWidth/clientHeight.
+  Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+    configurable: true,
+    get: () => VIEWPORT_HEIGHT,
+  })
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+    configurable: true,
+    get: () => 800,
+  })
   // virtual-core reads scrollElement.ownerDocument.defaultView.ResizeObserver,
   // and in vitest's jsdom env `globalThis.X = …` does not create `window.X`.
   originalResizeObserver = window.ResizeObserver
@@ -38,6 +47,8 @@ beforeEach(() => {
 afterEach(() => {
   Reflect.deleteProperty(HTMLElement.prototype, 'offsetHeight')
   Reflect.deleteProperty(HTMLElement.prototype, 'offsetWidth')
+  Reflect.deleteProperty(HTMLElement.prototype, 'clientHeight')
+  Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth')
   window.ResizeObserver = originalResizeObserver as typeof ResizeObserver
 })
 
